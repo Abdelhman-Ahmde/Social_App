@@ -7,6 +7,7 @@ import { globalErrorHandler, NotFoundError } from "./Utils/response/error.respon
 import { corsOptions } from "./Utils/cors/cors.utils";
 import { customRateLimiter } from "./Utils/rateLimiter/rateLimiter.utils";
 import connectDB from "./DB/connection";
+import { redisConnection } from "./DB/redis.connction";
 
 export const bootstrap = async () => {
     const app: Express = express();
@@ -17,6 +18,7 @@ export const bootstrap = async () => {
     })
 
     await connectDB();
+    await redisConnection();
     app.use("/api/auth", AuthController);
     app.use("/api/comments", CommentsController);
     app.use("/api/post", PostController);
@@ -26,6 +28,6 @@ export const bootstrap = async () => {
         throw new NotFoundError("Not Found");
     })
     app.listen(PORT, () => {
-        console.log(`Server is running on http://127.0.0.1:${PORT}`);
+        console.log(`Server is running on http://localhost:${PORT}`);
     })
 }

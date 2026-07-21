@@ -1,7 +1,7 @@
 import { CorsOptions } from "cors";
-import { WHITE_LIST } from "../../Config/config.service";
+import { WHITE_LIST_URLS } from "../../Config/config.service";
 
-const whiteList: string[] = WHITE_LIST;
+const whiteList: string[] = WHITE_LIST_URLS;
 
 
 export const corsOptions: CorsOptions = {

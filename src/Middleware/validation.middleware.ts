@@ -53,5 +53,6 @@ export const generalField = {
         .min(6, "Confirm Password must be at least 6 characters long"),
     gender: z.enum(["male", "female"], {
         error: "Gender must be male or female"
-    })
+    }),
+    otp: z.string().regex(/^[0-9]{6}$/, "OTP must be 6 digits"),
 }

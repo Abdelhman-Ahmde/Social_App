@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { generalField } from "../../Middleware/validation.middleware";
+import { LogoutEnum } from "../../Utils/enums/auth.enum";
 
 export const loginSchema = {
     body: z.strictObject({
@@ -8,12 +9,19 @@ export const loginSchema = {
     })
 }
 
+export const confirmEmailSchema = {
+    body: z.strictObject({
+        email: generalField.email,
+        otp: generalField.otp,
+    })
+}
 
 export const signUpSchema = {
     body: loginSchema.body.extend({
         userName: generalField.userName,
         confirmPassword: generalField.confirmPassword,
-        gender: generalField.gender.optional()
+        gender: generalField.gender.optional(),
+        phone: z.string(),
     })
         .superRefine((data, ctx) => {
             if (data.password !== data.confirmPassword) {
@@ -33,4 +41,8 @@ export const signUpSchema = {
         })
 };
 
-export type SignUpDto = z.infer<typeof signUpSchema>;
+export const logoutSchema = {
+    body: z.strictObject({
+        flag: z.enum(LogoutEnum),
+    })
+}

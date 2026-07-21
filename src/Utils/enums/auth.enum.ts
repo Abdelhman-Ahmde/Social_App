@@ -14,3 +14,17 @@ export enum ProviderEnum {
     FACEBOOK = "facebook",
     GITHUB = "github",
 }    
+
+export enum SignatureEnum {
+    USER = 0,
+    ADMIN = 1,
+}
+
+export enum TokenTypeEnum {
+    ACCESS = "access",
+    REFRESH = "refresh",
+}
+export enum LogoutEnum {
+    LOGOUT = "LOGOUT",
+    LOGOUT_FROM_ALL = "LOGOUT_FROM_ALL"
+}

@@ -8,7 +8,7 @@ const config_service_1 = require("../Config/config.service");
 const connectDB = async () => {
     try {
         const connection = await mongoose_1.default.connect(config_service_1.DB_URL);
-        console.log(`Connected to MongoDB : ${connection.connection.host}`);
+        console.log("Connected to MongoDB");
     }
     catch (error) {
         console.log(`Error in MongoDB Connection : ${error.message}`);

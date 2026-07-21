@@ -33,20 +33,28 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.signUpSchema = exports.loginSchema = void 0;
+exports.logoutSchema = exports.signUpSchema = exports.confirmEmailSchema = exports.loginSchema = void 0;
 const z = __importStar(require("zod"));
 const validation_middleware_1 = require("../../Middleware/validation.middleware");
+const auth_enum_1 = require("../../Utils/enums/auth.enum");
 exports.loginSchema = {
     body: z.strictObject({
         email: validation_middleware_1.generalField.email,
         password: validation_middleware_1.generalField.password,
     })
 };
+exports.confirmEmailSchema = {
+    body: z.strictObject({
+        email: validation_middleware_1.generalField.email,
+        otp: validation_middleware_1.generalField.otp,
+    })
+};
 exports.signUpSchema = {
     body: exports.loginSchema.body.extend({
         userName: validation_middleware_1.generalField.userName,
         confirmPassword: validation_middleware_1.generalField.confirmPassword,
-        gender: validation_middleware_1.generalField.gender.optional()
+        gender: validation_middleware_1.generalField.gender.optional(),
+        phone: z.string(),
     })
         .superRefine((data, ctx) => {
         if (data.password !== data.confirmPassword) {
@@ -63,5 +71,10 @@ exports.signUpSchema = {
                 path: ["userName"],
             });
         }
+    })
+};
+exports.logoutSchema = {
+    body: z.strictObject({
+        flag: z.enum(auth_enum_1.LogoutEnum),
     })
 };
