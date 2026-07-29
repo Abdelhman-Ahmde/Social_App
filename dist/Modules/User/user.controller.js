@@ -8,5 +8,9 @@ const authentication_middleware_1 = require("../../Middleware/authentication.mid
 const auth_enum_1 = require("../../Utils/enums/auth.enum");
 const user_service_1 = __importDefault(require("./user.service"));
 const router = (0, express_1.Router)();
-router.get("/profile", (0, authentication_middleware_1.authrntication)({ TokenType: auth_enum_1.TokenTypeEnum.ACCESS }), user_service_1.default.getProfile);
+router.get("/profile", (0, authentication_middleware_1.authrntication)({ TokenType: auth_enum_1.TokenTypeEnum.ACCESS }), async (req, res) => {
+    const user = req.user;
+    const data = await user_service_1.default.getProfile(user);
+    res.status(200).json({ message: 'Profile get successfully', data });
+});
 exports.default = router;

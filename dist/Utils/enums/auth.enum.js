@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.LogoutEnum = exports.TokenTypeEnum = exports.SignatureEnum = exports.ProviderEnum = exports.RoleEnum = exports.GenderEnum = void 0;
+exports.AvailabilityEnum = exports.LogoutEnum = exports.TokenTypeEnum = exports.SignatureEnum = exports.ProviderEnum = exports.RoleEnum = exports.GenderEnum = void 0;
 var GenderEnum;
 (function (GenderEnum) {
     GenderEnum["MALE"] = "male";
@@ -33,3 +33,10 @@ var LogoutEnum;
     LogoutEnum["LOGOUT"] = "LOGOUT";
     LogoutEnum["LOGOUT_FROM_ALL"] = "LOGOUT_FROM_ALL";
 })(LogoutEnum || (exports.LogoutEnum = LogoutEnum = {}));
+var AvailabilityEnum;
+(function (AvailabilityEnum) {
+    AvailabilityEnum[AvailabilityEnum["PUBLIC"] = 0] = "PUBLIC";
+    AvailabilityEnum[AvailabilityEnum["FRIENDS"] = 1] = "FRIENDS";
+    AvailabilityEnum[AvailabilityEnum["ONLY_ME"] = 2] = "ONLY_ME";
+    AvailabilityEnum[AvailabilityEnum["CUSTOM"] = 3] = "CUSTOM";
+})(AvailabilityEnum || (exports.AvailabilityEnum = AvailabilityEnum = {}));

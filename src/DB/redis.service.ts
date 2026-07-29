@@ -1,3 +1,4 @@
+import { Types } from "mongoose";
 import { redisClient } from "./redis.connction"
 
 interface TokenParams{
@@ -145,4 +146,26 @@ export const keys = async ({ pattern }: { pattern: string }): Promise<string[]|n
         console.log("Error getting keys:", error);
         return null;
     }
+}
+
+// FCM Key
+export const FCM_Key = async ({userId}: {userId: Types.ObjectId|string})=>{
+    return `user:FCM:${userId.toString()}`;
+}
+
+// Add FCM Key
+export const addFCM = async ({userId,FCMToken}: {userId: Types.ObjectId|string,FCMToken:string})=>{
+    return await redisClient.sAdd(await FCM_Key({userId}),FCMToken);
+}
+
+// Delete FCM Key
+export const deleteFCM = async ({userId,FCMToken}: {userId: Types.ObjectId|string,FCMToken:string})=>{
+    return await redisClient.sRem(await FCM_Key({userId}),FCMToken);
+
+}
+
+// Get FCM Key
+export const getFCM = async ({userId}: {userId: Types.ObjectId|string})=>{
+    return await redisClient.sMembers(await FCM_Key({userId}));
+
 }

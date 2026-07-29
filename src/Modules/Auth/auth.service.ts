@@ -3,15 +3,13 @@ import { SignUpDto, LoginDto, ConfirmEmailDto } from "./auth.dto";
 import { UserModel } from "../../DB/Models/user.model";
 import { UserRepository } from "../../DB/repositries/user.repo";
 import { BadRequestError, ConflictError, NotFoundError } from "../../Utils/response/error.response";
-import { compareHash, generateHash } from "../../Utils/security/hash";
-import { encrypt } from "../../Utils/security/encryption";
-import { generateOTP } from "../../Utils/generateOTP";
-import { emailEvent } from "../../Utils/events/email.event";
+import { compareHash } from "../../Utils/security/hash";
 import { TokenService } from "../../Utils/services/token";
 import { LogoutEnum, ProviderEnum } from "../../Utils/enums/auth.enum";
-import { revokeTokenKey, set, update } from "../../DB/redis.service";
+import { addFCM, getFCM, revokeTokenKey, set, update } from "../../DB/redis.service";
 import { GOOGLE_CLIENT_ID, JWT_EXPIRES_TIME } from "../../Config/config.service";
 import { OAuth2Client } from "google-auth-library";
+import { notificationService } from "../../Utils/services/notification.service";
 
 class AuthService {
     private _userRepo = new UserRepository(UserModel);
@@ -77,7 +75,7 @@ class AuthService {
 
     // login
     login = async (req: Request, res: Response): Promise<Response> => {
-        const { email, password }: LoginDto = req.body;
+        const { email, password, FCM }: LoginDto = req.body;
         const user = await this._userRepo.findOne({
             filter: { email, confirmEmailAt: { $exists: true } },
             select: "email password",
@@ -89,6 +87,22 @@ class AuthService {
         if (!isPasswordValid) {
             throw new BadRequestError("Invalid password");
         }
+        if (FCM) {
+            await addFCM({ userId: user._id, FCMToken: FCM });
+            const tokens = await getFCM({ userId: user._id });
+            console.log(tokens);
+            
+            if(tokens?.length){
+                await notificationService.sendNotifications({
+                    tokens,
+                    data:{
+                        title: "Login",
+                        body: `Login successfully at ${Date.now()}`,
+                    }
+                })
+            }
+        }
+
         const credentials = await this._tokenService.getNewLoginCredentials(user as any)
         return res.status(200).json({ message: "Login successfully", data: { credentials } });
     }

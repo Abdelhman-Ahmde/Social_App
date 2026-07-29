@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.keys = exports.ttl = exports.expire = exports.update = exports.exists = exports.del = exports.get = exports.set = exports.revokeTokenKey = exports.logoutAllKey = exports.logoutAllKeyPrefix = exports.revokeTokenKeyPrefix = void 0;
+exports.getFCM = exports.deleteFCM = exports.addFCM = exports.FCM_Key = exports.keys = exports.ttl = exports.expire = exports.update = exports.exists = exports.del = exports.get = exports.set = exports.revokeTokenKey = exports.logoutAllKey = exports.logoutAllKeyPrefix = exports.revokeTokenKeyPrefix = void 0;
 const redis_connction_1 = require("./redis.connction");
 //revoke Token Key Prefix
 const revokeTokenKeyPrefix = ({ userId }) => {
@@ -144,3 +144,23 @@ const keys = async ({ pattern }) => {
     }
 };
 exports.keys = keys;
+// FCM Key
+const FCM_Key = async ({ userId }) => {
+    return `user:FCM:${userId.toString()}`;
+};
+exports.FCM_Key = FCM_Key;
+// Add FCM Key
+const addFCM = async ({ userId, FCMToken }) => {
+    return await redis_connction_1.redisClient.sAdd(await (0, exports.FCM_Key)({ userId }), FCMToken);
+};
+exports.addFCM = addFCM;
+// Delete FCM Key
+const deleteFCM = async ({ userId, FCMToken }) => {
+    return await redis_connction_1.redisClient.sRem(await (0, exports.FCM_Key)({ userId }), FCMToken);
+};
+exports.deleteFCM = deleteFCM;
+// Get FCM Key
+const getFCM = async ({ userId }) => {
+    return await redis_connction_1.redisClient.sMembers(await (0, exports.FCM_Key)({ userId }));
+};
+exports.getFCM = getFCM;

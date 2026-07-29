@@ -28,3 +28,10 @@ export enum LogoutEnum {
     LOGOUT = "LOGOUT",
     LOGOUT_FROM_ALL = "LOGOUT_FROM_ALL"
 }
+
+export enum AvailabilityEnum {
+    PUBLIC,
+    FRIENDS,
+    ONLY_ME,
+    CUSTOM
+}

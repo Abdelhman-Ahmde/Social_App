@@ -6,9 +6,11 @@ class UserService {
 
     }
 
-    getProfile = async (req: Request, res: Response): Promise<Response> => {
-        const user = req.user;
-        return res.status(200).json({ message: "Profile fetched successfully", data: { user } });
+    getProfile = async (user: any) => {
+        return { 
+            message: "Profile fetched successfully",
+            data:  user,
+        };
     }
 }
 

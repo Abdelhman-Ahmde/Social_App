@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import z, { ZodError, ZodType } from "zod";
 import { BadRequestError } from "../Utils/response/error.response";
+import { Types } from "mongoose";
 
 type KeyReqType = keyof Request;
 type SchemaType = Partial<Record<KeyReqType, ZodType>>;
@@ -55,4 +56,18 @@ export const generalField = {
         error: "Gender must be male or female"
     }),
     otp: z.string().regex(/^[0-9]{6}$/, "OTP must be 6 digits"),
+    file:function(mimType: string[]){
+        return z.strictObject({
+            fieldName:z.string({ error: "File name is required" }),
+            originalname:z.string({ error: "Original name is required" }),
+            encoding:z.string({ error: "Encoding is required" }),
+            mimType:z.enum(mimType,{ error: "Invalid file type" }),
+            buffer:z.string({ error: "Buffer is required" }),
+            path:z.string({ error: "Path is required" }).optional(),
+            size:z.number({ error: "Size is required" }).optional(),
+        });
+    },
+    id: z.string().refine((value) => {
+        return Types.ObjectId.isValid(value);
+    }, "Invalid ID")
 }

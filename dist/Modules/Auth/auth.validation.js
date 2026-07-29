@@ -41,6 +41,7 @@ exports.loginSchema = {
     body: z.strictObject({
         email: validation_middleware_1.generalField.email,
         password: validation_middleware_1.generalField.password,
+        FCM: z.string().optional(),
     })
 };
 exports.confirmEmailSchema = {

@@ -11,6 +11,8 @@ import {
     UpdateQuery,
     MongooseUpdateQueryOptions,
     UpdateWriteOpResult,
+    HydratedDocument,
+    ReturnsNewDoc,
 } from "mongoose";
 
 export abstract class DatabaseRepository<TDocument> {
@@ -39,11 +41,36 @@ export abstract class DatabaseRepository<TDocument> {
         }
         return await doc.exec();
     }
+    //find
+    async find({
+        filter,
+        select,
+        options
+    }: {
+        filter?: QueryFilter<TDocument>,
+        select?: ProjectionType<TDocument>,
+        options?: QueryOptions<TDocument>
+    }) {
+        const doc = this.model.find(filter).select(select || "");
+        if (options?.populate) {
+            doc.populate(options.populate as PopulateOptions[]);
+        }
+        if (options?.skip) {
+            doc.skip(options.skip);
+        }
+        if (options?.limit) {
+            doc.limit(options.limit);
+        }
+        if(options?.sort){
+            doc.sort(options.sort);
+        }
+        return await doc.exec();
+    }
     //create
     async create({ data, option }: {
         data: Array<DeepPartial<ApplyBasicCreateCasting<Require_id<TDocument>>>>,
         option?: CreateOptions | undefined
-    }): Promise<TDocument[]> {
+    }):  Promise<HydratedDocument<TDocument>[]> {
         return await this.model.create(data, option);
     }
     //update
@@ -51,10 +78,27 @@ export abstract class DatabaseRepository<TDocument> {
         filter: QueryFilter<TDocument>,
         update: UpdateQuery<TDocument>,
         options?: MongooseUpdateQueryOptions<TDocument>
-    }):Promise<UpdateWriteOpResult> {
-        return await this.model.updateOne(filter, {...update ,$set:{__v: 1}}, options);
+    }): Promise<UpdateWriteOpResult> {
+        return await this.model.updateOne(filter, { ...update, $set: { __v: 1 } }, options);
     }
-    
-
+    //find one and update
+    async findOneAndUpdate({
+        filter,
+        update,
+        options = {new:true}
+    }: {
+        filter: QueryFilter<TDocument>,
+        update: UpdateQuery<TDocument>,
+        options?: QueryOptions<TDocument | null> & ReturnsNewDoc
+    })  {
+        if(Array.isArray(update)){
+            update.push({$set: { __v: {$add:["$__v",1]} }});
+            return await this.model.findOneAndUpdate(filter, update, { ...options });
+        }
+        return await this.model.findOneAndUpdate(filter, update, {
+            ...options,
+            $set: { __v: 1 } 
+        });
+    }
 
 }

@@ -6,6 +6,7 @@ export const loginSchema = {
     body: z.strictObject({
         email: generalField.email,
         password: generalField.password,
+        FCM: z.string().optional(),
     })
 }
 
